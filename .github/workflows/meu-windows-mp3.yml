@@ -1,0 +1,21 @@
+# Gera o Metrolist para Windows com a opção "Baixar MP3".
+# Rode em: Actions > "Meu Windows (MP3)" > Run workflow.
+# O ZIP fica em "Artifacts" no fim da execução.
+name: Meu Windows (MP3)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows x64
+    uses: ./.github/workflows/reusable-desktop-windows.yml
+    with:
+      architectures: '["x64"]'
+      run-verification: false
+      upload-artifact: true
+      artifact-prefix: meu-
+    secrets: inherit

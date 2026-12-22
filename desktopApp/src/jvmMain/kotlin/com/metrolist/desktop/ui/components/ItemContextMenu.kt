@@ -384,7 +384,7 @@ fun SongContextMenu(
                         }
                     }
                 },
-            additionalActions = additionalActions,
+            additionalActions = listOfNotNull(mp3DownloadMenuAction(song, onDismiss)) + additionalActions,
         )
     }
 }
