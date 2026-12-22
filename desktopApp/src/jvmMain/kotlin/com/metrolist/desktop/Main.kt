@@ -1584,12 +1584,12 @@ private fun runDesktopApp(args: Array<String>) {
             }
         }
 
-        val appTitle = if (BuildConfig.DEBUG) "Metrolist Debug" else "Metrolist"
+        val appTitle = if (BuildConfig.DEBUG) "Metrolist Debug ${MeuBuild.VERSAO}" else "Metrolist ${MeuBuild.VERSAO}"
         val windowTitle =
             if (backendReady) {
                 PlayerState.currentTrack?.takeIf { it.title.isNotBlank() }?.let { track ->
                     val artists = track.artists.displayNames()
-                    if (artists.isBlank()) track.title else stringResource(Res.string.window_title_now_playing, track.title, artists)
+                    (if (artists.isBlank()) track.title else stringResource(Res.string.window_title_now_playing, track.title, artists)) + " · " + appTitle
                 } ?: appTitle
             } else {
                 appTitle

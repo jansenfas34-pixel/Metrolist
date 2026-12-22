@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
+import com.metrolist.desktop.MeuBuild
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_name
@@ -25,6 +26,7 @@ fun DesktopAboutScreen(
     AboutScreen(
         logo = painterResource(Res.drawable.logo),
         appName = stringResource(Res.string.app_name),
+        version = MeuBuild.VERSAO,
         colorScheme = colorScheme,
         contentPadding = PaddingValues(32.dp),
         onDevtoolsUnlocked = onDevtoolsUnlocked,
