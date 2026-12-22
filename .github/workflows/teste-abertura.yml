@@ -1,0 +1,50 @@
+# Abre o Metrolist gerado numa máquina Windows e guarda tela, logs e erros.
+name: Teste de abertura (Windows)
+
+on:
+  workflow_dispatch:
+    inputs:
+      run-id:
+        description: "ID da execução do Meu Windows (MP3)"
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  smoke:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: meu-desktop-windows
+          run-id: ${{ inputs.run-id }}
+          github-token: ${{ github.token }}
+          path: pacote
+      - name: Abrir o app
+        shell: pwsh
+        run: |
+          Get-ChildItem -Recurse pacote | Select-Object -First 5 FullName
+          $zip = Get-ChildItem -Recurse pacote -Filter *.zip | Select-Object -First 1
+          python scripts/desktop_smoke.py $zip.FullName --output "$env:RUNNER_TEMP/smoke"
+      - name: Abrir direto (sem perfil de teste)
+        if: always()
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem -Recurse pacote -Filter *.zip | Select-Object -First 1
+          Expand-Archive $zip.FullName -DestinationPath "$env:RUNNER_TEMP/app" -Force
+          $p = Start-Process "$env:RUNNER_TEMP/app/Metrolist.exe" -PassThru -RedirectStandardOutput "$env:RUNNER_TEMP/smoke/direto-out.txt" -RedirectStandardError "$env:RUNNER_TEMP/smoke/direto-err.txt"
+          Start-Sleep 40
+          "HasExited=$($p.HasExited) ExitCode=$($p.ExitCode)" | Tee-Object "$env:RUNNER_TEMP/smoke/direto.txt"
+          Get-ChildItem -Recurse "$env:LOCALAPPDATA/Metrolist","$env:APPDATA/Metrolist","$env:USERPROFILE/.metrolist" -ErrorAction SilentlyContinue | Select-Object FullName,Length | Out-String | Add-Content "$env:RUNNER_TEMP/smoke/direto.txt"
+          Get-ChildItem -Recurse "$env:LOCALAPPDATA/Metrolist","$env:APPDATA/Metrolist" -Include *.log,*.txt -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName "$env:RUNNER_TEMP/smoke/" -ErrorAction SilentlyContinue }
+          Get-WinEvent -LogName Application -MaxEvents 30 -ErrorAction SilentlyContinue | Where-Object { $_.LevelDisplayName -eq 'Error' } | Format-List TimeCreated,ProviderName,Message | Out-String | Add-Content "$env:RUNNER_TEMP/smoke/direto.txt"
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultado-teste
+          path: ${{ runner.temp }}/smoke
